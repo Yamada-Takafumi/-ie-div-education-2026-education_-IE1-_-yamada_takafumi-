@@ -1,0 +1,32 @@
+name: Directory Checker
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  list_dirs:
+    runs-on: ubuntu-latest
+    outputs:
+      dirs: ${{ steps.get_dirs.outputs.dirs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: get_dirs
+        run: |
+          # FIXME①: ディレクトリ一覧を JSON 配列で $GITHUB_OUTPUT に出力する
+          echo "FIXME"
+
+  process:
+    runs-on: ubuntu-latest
+    needs: list_dirs
+    strategy:
+      # FIXME③: 1件失敗しても他の matrix を継続させる設定
+      fail-fast: true
+      matrix:
+        # FIXME②: list_dirs の dirs を fromJson で matrix に展開する
+        workdir: ["FIXME"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: ディレクトリの内容を確認
+        working-directory: ${{ matrix.workdir }}
+        run: ls -la

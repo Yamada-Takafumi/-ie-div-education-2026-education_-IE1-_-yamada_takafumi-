@@ -1,0 +1,43 @@
+name: Directory Checker
+
+on:
+  push:
+    branches: [main]
+
+# FIXME①: permissions を設定する（on: と同じ階層）
+permissions:
+  contents: none
+  checks: none
+
+jobs:
+  list_dirs:
+    runs-on: ubuntu-latest
+    outputs:
+      dirs: ${{ steps.get_dirs.outputs.dirs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: get_dirs
+        run: |
+          echo 'dirs=["src/app1","src/app2","src/app3"]' >> $GITHUB_OUTPUT
+
+  process:
+    runs-on: ubuntu-latest
+    needs: list_dirs
+    strategy:
+      fail-fast: false
+      matrix:
+        workdir: ${{ fromJson(needs.list_dirs.outputs.dirs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: ディレクトリの内容を確認
+        working-directory: ${{ matrix.workdir }}
+        run: ls -la > result.txt  # artifact 保存のためファイルに出力
+
+      - name: 結果を artifact として保存
+        # FIXME②: artifact をアップロードするアクションを指定する
+        uses: FIXME
+        # FIXME③: 失敗時も必ず実行されるよう条件を設定する
+        if: false
+        with:
+          name: result-${{ strategy.job-index }}
+          path: ${{ matrix.workdir }}/result.txt
