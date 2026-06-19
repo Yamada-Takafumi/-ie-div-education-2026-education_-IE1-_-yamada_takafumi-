@@ -8,6 +8,7 @@
       "NO_PROXY": "localhost,127.0.0.1"
     }
   },
+  "initializeCommand": "bash -lc 'mkdir -p \"$HOME/.claude\" \"$HOME/.aws\" && touch \"$HOME/.claude.json\"'",
   "mounts": [
     "source=vscode-extensions,target=/home/devcontainer/.vscode-server/extensions,type=volume",
     "source=${localEnv:HOME}/.claude,target=/home/devcontainer/.claude,type=bind",
