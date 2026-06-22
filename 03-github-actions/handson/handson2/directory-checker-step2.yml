@@ -10,7 +10,7 @@ jobs:
     outputs:
       dirs: ${{ steps.get_dirs.outputs.dirs }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - id: get_dirs
         run: |
           # FIXME①: ディレクトリ一覧を JSON 配列で $GITHUB_OUTPUT に出力する
@@ -26,7 +26,7 @@ jobs:
         # FIXME②: list_dirs の dirs を fromJson で matrix に展開する
         workdir: ["FIXME"]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: ディレクトリの内容を確認
         working-directory: 03-github-actions/${{ matrix.workdir }}
         run: ls -la

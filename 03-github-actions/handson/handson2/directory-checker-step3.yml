@@ -14,7 +14,7 @@ jobs:
     outputs:
       dirs: ${{ steps.get_dirs.outputs.dirs }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - id: get_dirs
         run: |
           echo 'dirs=["src/app1","src/app2","src/app3"]' >> $GITHUB_OUTPUT
@@ -27,7 +27,7 @@ jobs:
       matrix:
         workdir: ${{ fromJson(needs.list_dirs.outputs.dirs) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: ディレクトリの内容を確認
         working-directory: 03-github-actions/${{ matrix.workdir }}
         run: ls -la > result.txt  # artifact 保存のためファイルに出力

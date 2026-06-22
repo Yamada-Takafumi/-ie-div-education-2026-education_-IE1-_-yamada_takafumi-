@@ -11,7 +11,7 @@ jobs:
       # FIXME①: get_dirs ステップの dirs を job の outputs として宣言する
       dirs: "FIXME"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - id: get_dirs
         # FIXME②: dirs の値（"src/app1"）を $GITHUB_OUTPUT に書き込む
         run: echo "FIXME"
@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: list_dirs
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: ディレクトリの内容を確認
         # FIXME③: FIXME の部分を list_dirs job の dirs の参照式に置き換える
         working-directory: "03-github-actions/FIXME"
