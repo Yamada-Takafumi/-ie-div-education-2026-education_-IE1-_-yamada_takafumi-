@@ -34,7 +34,7 @@ on: push (branches: [main])
 
 ## FIXME 一覧
 
-課題ファイル：`handson/handson2/directory-checker-step1.yml`
+課題ファイル：`03-github-actions/handson/handson2/directory-checker-step1.yml`
 
 | #      | 場所                                  | 内容                                                      |
 | ------ | ------------------------------------- | --------------------------------------------------------- |
@@ -52,10 +52,10 @@ on: push (branches: [main])
    git checkout main
    ```
 
-2. `handson/handson2/directory-checker-step1.yml` を `.github/workflows/directory-checker.yml` にコピーする
+2. `03-github-actions/handson/handson2/directory-checker-step1.yml` を `.github/workflows/directory-checker.yml` にコピーする
 
    ```bash
-   cp handson/handson2/directory-checker-step1.yml .github/workflows/directory-checker.yml
+   cp 03-github-actions/handson/handson2/directory-checker-step1.yml .github/workflows/directory-checker.yml
    ```
 
 3. コピーしたファイルの FIXME を全て埋める
@@ -70,7 +70,7 @@ on: push (branches: [main])
 
 5. **GitHub Actions タブ**で `list_dirs` → `process` の順に実行されることを確認する
 
-6. `process` job のログで `ls -la` の出力に `src/app1` の内容（`.gitkeep`・`README.md`）が表示されることを確認する
+6. `process` job のログで `ls -la` の出力に `03-github-actions/src/app1` の内容（`.gitkeep`・`STEP1.md`）が表示されることを確認する
 
 確認できたら [STEP 2](step2.md) に進む。
 
@@ -92,3 +92,4 @@ on: push (branches: [main])
 
 - 後続 job からは `${{ needs.<job名>.outputs.<key> }}` で参照できる
 - 参照する job 名は `list_dirs`、キー名は `dirs`
+- `working-directory` は `03-github-actions/${{ 参照式 }}` の形式で指定する

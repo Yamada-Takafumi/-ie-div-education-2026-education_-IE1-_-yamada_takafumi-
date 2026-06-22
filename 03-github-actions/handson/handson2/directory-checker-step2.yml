@@ -28,5 +28,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: ディレクトリの内容を確認
-        working-directory: ${{ matrix.workdir }}
+        working-directory: 03-github-actions/${{ matrix.workdir }}
         run: ls -la

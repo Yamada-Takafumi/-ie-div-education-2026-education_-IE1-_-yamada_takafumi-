@@ -7,7 +7,6 @@ on:
 # FIXME①: permissions を設定する（on: と同じ階層）
 permissions:
   contents: none
-  checks: none
 
 jobs:
   list_dirs:
@@ -30,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: ディレクトリの内容を確認
-        working-directory: ${{ matrix.workdir }}
+        working-directory: 03-github-actions/${{ matrix.workdir }}
         run: ls -la > result.txt  # artifact 保存のためファイルに出力
 
       - name: 結果を artifact として保存
@@ -40,4 +39,4 @@ jobs:
         if: false
         with:
           name: result-${{ strategy.job-index }}
-          path: ${{ matrix.workdir }}/result.txt
+          path: 03-github-actions/${{ matrix.workdir }}/result.txt

@@ -5,7 +5,7 @@
 
 ## 概要
 
-1 つのワークフロー（`handson/handson2/directory-checker.yml`）を STEP ごとに段階的に拡張していく。
+1 つのワークフロー（`03-github-actions/handson/handson2/directory-checker.yml`）を STEP ごとに段階的に拡張していく。
 
 | STEP       | 時間 | 追加する要素                                                | 課題ファイル             |
 | ---------- | ---- | ----------------------------------------------------------- | ------------------------ |
@@ -28,7 +28,10 @@ on: push (branches: [main])
                            │ needs + outputs (dirs)
                            ▼
 ┌────────────────────────────────────────────────────────┐
-│ Job2: process  ( matrix: ["src/app1","src/app2","src/app3"] ) │
+│ Job2: process                                          │
+│  matrix: ["03-github-actions/src/app1",                │
+│           "03-github-actions/src/app2",                │
+│           "03-github-actions/src/app3"]                │
 │  各ディレクトリを working-directory で並列処理         │
 │  → 結果を artifact として保存                          │
 └────────────────────────────────────────────────────────┘
@@ -39,7 +42,7 @@ on: push (branches: [main])
 ## 取り組み方
 
 各 STEP の課題ファイル（`docs/handson2/step1.md` 〜 `step3.md`）に従って、
-`handson/handson2/directory-checker.yml` を修正してください。
+`03-github-actions/handson/handson2/directory-checker.yml` を修正してください。
 
 各 STEP 完了後に `.github/workflows/directory-checker.yml` にコピーして push し、
 Actions タブで動作を確認してから次の STEP に進みます。

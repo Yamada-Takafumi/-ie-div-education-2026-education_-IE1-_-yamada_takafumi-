@@ -53,7 +53,7 @@ on: issue_comment (types: [created])
 
 ## FIXME 一覧（穴埋め箇所）
 
-課題ファイル：`handson/handson1/hello-bot.yml`
+課題ファイル：`03-github-actions/handson/handson1/hello-bot.yml`
 
 | #      | 場所                             | 内容                                                |
 | ------ | -------------------------------- | --------------------------------------------------- |
@@ -77,10 +77,10 @@ on: issue_comment (types: [created])
    git checkout main
    ```
 
-2. `handson/handson1/hello-bot.yml` を `.github/workflows/hello-bot.yml` にコピーする
+2. `03-github-actions/handson/handson1/hello-bot.yml` を `.github/workflows/hello-bot.yml` にコピーする
 
    ```bash
-   cp handson/handson1/hello-bot.yml .github/workflows/hello-bot.yml
+   cp 03-github-actions/handson/handson1/hello-bot.yml .github/workflows/hello-bot.yml
    ```
 
 3. コピーしたファイルの FIXME を全て埋める

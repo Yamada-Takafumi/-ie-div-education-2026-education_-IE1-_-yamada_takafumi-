@@ -35,7 +35,7 @@ on: push (branches: [main])
 
 ## FIXME 一覧
 
-課題ファイル：`handson/handson2/directory-checker-step2.yml`
+課題ファイル：`03-github-actions/handson/handson2/directory-checker-step2.yml`
 
 | #      | 場所                          | 内容                                                       |
 | ------ | ----------------------------- | ---------------------------------------------------------- |
@@ -50,7 +50,7 @@ on: push (branches: [main])
 1. STEP 1 で使ったワークフローファイルを step2 の内容で上書きする
 
    ```bash
-   cp handson/handson2/directory-checker-step2.yml .github/workflows/directory-checker.yml
+   cp 03-github-actions/handson/handson2/directory-checker-step2.yml .github/workflows/directory-checker.yml
    ```
 
 2. 上書きしたファイルの FIXME を全て埋める
@@ -65,7 +65,14 @@ on: push (branches: [main])
 
 4. **GitHub Actions タブ**で `list_dirs` → `process (src/app1)` / `process (src/app2)` / `process (src/app3)` の 3 job が並列で実行されることを確認する
 
-5. 試しに `src/app1` ディレクトリを一時的に削除してみて、その job だけが失敗し他は継続することを確認する（確認後は元に戻す）
+5. 試しに `03-github-actions/src/app1` ディレクトリを一時的に削除してみて、その job だけが失敗し他は継続することを確認する
+
+   ```bash
+   # 削除
+   rm -rf 03-github-actions/src/app1
+   # 確認後に復元
+   git restore 03-github-actions/src/app1/
+   ```
 
 確認できたら [STEP 3](step3.md) に進む。
 

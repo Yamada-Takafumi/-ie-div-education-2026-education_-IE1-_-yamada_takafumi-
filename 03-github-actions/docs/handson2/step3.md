@@ -38,7 +38,7 @@ permissions: ...
 
 ## FIXME 一覧
 
-課題ファイル：`handson/handson2/directory-checker-step3.yml`
+課題ファイル：`03-github-actions/handson/handson2/directory-checker-step3.yml`
 
 | #      | 場所                                   | 内容                                            |
 | ------ | -------------------------------------- | ----------------------------------------------- |
@@ -53,7 +53,7 @@ permissions: ...
 1. STEP 2 で使ったワークフローファイルを step3 の内容で上書きする
 
    ```bash
-   cp handson/handson2/directory-checker-step3.yml .github/workflows/directory-checker.yml
+   cp 03-github-actions/handson/handson2/directory-checker-step3.yml .github/workflows/directory-checker.yml
    ```
 
 2. 上書きしたファイルの FIXME を全て埋める
@@ -82,7 +82,7 @@ permissions: ...
 
 - `permissions:` は `on:` と同じ階層（workflow ルートレベル）に書く
 - ここで設定した権限が全 job に適用される（job レベルで上書きも可能）
-- 設定が必要なキーは `contents`（リポジトリ読み取り）と `checks`（チェック書き込み）
+- 設定が必要なキーは `contents`（リポジトリ読み取り）
 
 ### FIXME② — `upload-artifact` アクション
 

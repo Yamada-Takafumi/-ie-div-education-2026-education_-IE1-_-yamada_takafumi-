@@ -22,6 +22,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: ディレクトリの内容を確認
-        # FIXME③: list_dirs job の dirs を working-directory に指定する
-        working-directory: "."
+        # FIXME③: FIXME の部分を list_dirs job の dirs の参照式に置き換える
+        working-directory: "03-github-actions/FIXME"
         run: ls -la
