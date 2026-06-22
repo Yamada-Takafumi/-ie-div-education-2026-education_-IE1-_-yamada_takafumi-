@@ -1,0 +1,4 @@
+# 各スクリプトのパラメータをここで管理
+settings:
+  - name: terraform
+    issue_yaml: terraform.yaml

@@ -1,0 +1,274 @@
+name: Terraform Apply
+run-name: Terraform Apply ${{ github.event.issue.title }} by @${{ github.actor }}
+
+on:
+  issue_comment:
+    types: [created]
+
+env:
+  TF_VERSION: 1.11.4
+  AWS_REGION: ap-northeast-1
+  ROLE: arn:aws:iam::AWSACCOUNT:role/YOURNAME-GitHubActionsRole
+
+jobs:
+  prepare_apply:
+    name: Prepare Terraform Apply
+    if: github.event_name == 'issue_comment' && startsWith(github.event.comment.body, 'terraform apply')
+    runs-on: ubuntu-24.04
+    permissions:
+      id-token: write
+      contents: read
+      pull-requests: write
+
+    outputs:
+      workdir: ${{ steps.environment.outputs.workdir }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          # PRがマージされた状態のコミットを使用してapplyする
+          # これは、PRがマージされる前にapplyを実行するため、すでに他のPRでapplyされマージされたものがあった場合
+          # mergeブランチを使っていないと、リソースが誤って消えることがあるため
+          ref: refs/pull/${{ github.event.issue.number }}/merge
+          fetch-depth: 1
+
+      - name: terraform apply xxxxのxxxx部分からapply実行するディレクトリを取得する
+        id: get-workdir-from-comment
+        run: |
+          COMMENT_BODY="${{ github.event.comment.body }}"
+          PATTERN="^terraform apply (.+)$"
+          if [[ $COMMENT_BODY =~ $PATTERN ]]; then
+            workdir="${BASH_REMATCH[1]}"
+            echo "workdir=$workdir"
+            echo "workdir=$workdir" >> $GITHUB_ENV
+
+            if [ ! -d $workdir ]; then
+              echo "::error::Directory $workdir does not exist"
+              echo "workdir_exists=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "workdir_exists=true" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
+      - name: 指定されたディレクトリが存在しない場合はエラーとする
+        if: steps.get-workdir-from-comment.outputs.workdir_exists == 'false'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: 'Directory does not exist'
+            });
+            process.exit(1);
+
+      - name: フォルダを指定せずにterraform planした場合、変更されたディレクトリ一覧からplanを実行するディレクトリを取得する
+        # わかりにくいけど、get-workdir-from-commentの正規表現にマッチしないときは、falseもtrueも入らない
+        # マッチしたときは、trueかfalseが入る。falseの時は一個まえでエラーにする。trueの場合は、そのディレクトリでplanを実行する
+        # よって、いづれにも該当しない場合のみ実行したいので、trueではない、とする
+        if: steps.get-workdir-from-comment.outputs.workdir_exists != 'true'
+        id: get-workdir-from-diff
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const response = await github.rest.pulls.listFiles({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number
+            });
+            const diffFiles = response.data.map(file => file.filename);
+            console.log("diffFiles", diffFiles.join("\n"));
+
+            // ファイルパスからディレクトリの部分を取り出し、重複を除去
+            const diffDirs = [...new Set(diffFiles.map(file => {
+              const parts = file.split('/');
+              parts.pop(); // 一番後ろを消す＝ファイル名を消す
+              return parts.join('/'); // パスを結合して、ファイル名を除いたディレクトリのフルパスを取得
+            }).filter(Boolean))]; // 空文字を除外
+
+            // .devcontainerディレクトリを除外
+            const filteredDiffDirs = diffDirs.filter(dir => !dir.includes('.devcontainer'));
+
+            console.log("diff_dirs:", filteredDiffDirs.join("\n"));
+
+            if (filteredDiffDirs.length > 1) {
+              console.log("Planを実行できるディレクトリが複数あります。ディレクトリを指定してterraform planしてください")
+              core.setOutput("too_many_workDirs", true);
+            }
+
+            workdir = filteredDiffDirs[0];
+
+            console.log("workdir:", workdir);
+            core.exportVariable('workdir', workdir);
+
+      - name: ディレクトリが複数ある場合はエラーとする
+        if: steps.get-workdir-from-diff.outputs.too_many_workDirs == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: 'Applyを実行できるディレクトリが複数あります。ディレクトリを指定してterraform applyしてください'
+            });
+            process.exit(1);
+
+      - name: 実行ユーザーがapplyを許可されているか確認する
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const codeowners = ['@GITACCOUNT']; // ここに許可するユーザーを追加してください
+            console.log(`Owner: ${codeowners}`);
+            console.log(`You: @${context.actor}`);
+            if (!codeowners.includes(`@${context.actor}`)) {
+              core.setFailed('You are not allowed to apply');
+              await github.rest.issues.createComment({
+                issue_number: context.issue.number,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                body: 'You are not allowed to apply :disappointed:'
+              });
+              process.exit(1);
+            }
+
+      - name: PRが承認されているかを確認する
+        id: check-pr-approved
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data: reviews } = await github.rest.pulls.listReviews({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number,
+              per_page: 100
+            });
+
+            // レビューをレビュアーごとにグループ化
+            const reviewsByReviewer = reviews.reduce((acc, review) => {
+              if (!acc[review.user.login]) {
+                acc[review.user.login] = [];
+              }
+              acc[review.user.login].push(review);
+              return acc;
+            }, {});
+
+            console.log('reviewsByReviewer', reviewsByReviewer);
+
+            // レビューの状態が最新のものを使いたいので、ソート
+            for (const reviewer in reviewsByReviewer) {
+              reviewsByReviewer[reviewer].sort((a, b) => new Date(b.submitted_at) - new Date(a.submitted_at));
+            }
+
+            // APPROVEDが一人以上、かつ、CHANGES_REQUESTEDが一人もいない場合は、apply可とする
+            const noChangesRequested = Object.values(reviewsByReviewer).every(reviews => reviews[0].state !== 'CHANGES_REQUESTED');
+            const atLeastOneApproved = Object.values(reviewsByReviewer).some(reviews => reviews[0].state === 'APPROVED');
+
+            console.log('noChangesRequested', noChangesRequested);
+            console.log('atLeastOneApproved', atLeastOneApproved);
+
+            const approved = noChangesRequested && atLeastOneApproved;
+            core.setOutput('approved', approved);
+
+      - name: PRが承認されていなかったらコメントを投稿して終了する
+        if: steps.check-pr-approved.outputs.approved == 'false'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: 'PRが承認されていないため、terraform applyは実行できません。'
+            });
+            process.exit(1);
+
+      - name: 環境変数にWORKDIRとENVIRONMENTをセットする
+        id: environment
+        run: |
+          echo "workdir=$workdir"
+          echo "workdir=$workdir" >> $GITHUB_OUTPUT
+
+  terraform_apply:
+    name: Terraform Apply
+    needs: prepare_apply
+    runs-on: ubuntu-24.04
+    permissions:
+      id-token: write
+      contents: read
+      pull-requests: write
+    env:
+      WORKDIR: ${{ needs.prepare_apply.outputs.workdir }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          # PRがマージされた状態のコミットを使用してapplyする
+          # これは、PRがマージされる前にapplyを実行するため、すでに他のPRでapplyされマージされたものがあった場合
+          # mergeブランチを使っていないと、リソースが誤って消えることがあるため
+          ref: refs/pull/${{ github.event.issue.number }}/merge
+          fetch-depth: 1
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.ROLE }}
+          role-session-name: githubactions
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Terraform Init
+        working-directory: ${{ env.WORKDIR }}
+        run: terraform init -no-color
+
+      - name: Terraform Apply
+        id: apply
+        working-directory: ${{ env.WORKDIR }}
+        run: |
+          if [ -f "TF_VAR.sh" ]; then
+            source ./TF_VAR.sh
+          fi
+          echo "apply_output_path=$(pwd)/apply_output.txt" >> "$GITHUB_OUTPUT"
+          terraform apply -auto-approve -no-color > apply_output.txt 2>&1 | true
+      - name: PRにラベルを付ける(terraform_applied)
+        run: |
+          curl -X POST -H "AUTHORIZATION: token ${{ secrets.GITHUB_TOKEN }}" \
+               -H "Content-Type: application/json" \
+               "https://api.github.com/repos/${{ github.repository }}/issues/${{ github.event.issue.number }}/labels" \
+                -d '{"labels":["terraform_applied"]}'
+
+      - name: 結果をPRにコメントする
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const applyOutput = fs.readFileSync('${{ steps.apply.outputs.apply_output_path }}', 'utf8');
+            const commentBody = `
+            Run Apply for dir: \`${{ env.WORKDIR }}\`
+            <details>
+            <summary>Show Output</summary>
+
+            \`\`\`
+            ${applyOutput}
+            \`\`\`
+
+            </details>
+
+            :tada: Apply結果を確認してください :tada:
+            `;
+
+
+            await github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: commentBody
+            });

@@ -1,0 +1,484 @@
+issues:
+  - title: Terraformバックエンドを作成する
+    body: |
+      # 本Issueでやること
+      ローカルstateでバックエンド用のS3バケットを作成した後、バックエンドをリモート（S3）に変更します。
+
+      # 事前確認
+      - `aws sts get-caller-identity`コマンドを実行し、紐づいているAWSアカウントを確認してください。
+      - `aws s3 ls`コマンドを実行し、s3を参照する権限が付与されていることを確認してください。
+
+      # 対応手順①: S3バケットを作成する
+
+      - 作業前に`main`ブランチから派生させた`<issue番号>-backend`ブランチを作成し作業ブランチを切り替えてください。
+        ```
+        git branch # mainであることを確認
+        git pull
+        git checkout -b <issue番号>-backend
+        ```
+
+      - `src/backend`に移動します。
+
+      - `terraform init`/`plan`/`apply`でtfstate格納用のS3バケットを作成してください。
+        ```
+        terraform init
+        terraform plan
+        terraform apply
+        ```
+
+      - 以下コマンドを実行し、S3バケットが作成されたことを確認してください。
+        ```
+        aws s3 ls | grep tfbackend
+        aws s3 ls s3://YYYMMDD-YOURNAME-tfbackend --recursive //現時点では中身は空
+        ```
+
+      # 対応手順②: tfstateをバックエンドS3に保存する
+      - `_versions.tf`のコメントアウトされた部分をコメント解除してください。
+        - コメントアウト部分は、tfstateをS3バックエンドに保存をするための設定です。
+          先ほどの`terraform apply`で、tfstateを保存する先のS3バックエンドが作成されました。
+          コメント解除することで、tfstateがS3バックエンドへ保存されるようになります。(現在はローカルにあります)
+          参考：[Backend Type: s3](https://developer.hashicorp.com/terraform/language/backend/s3)
+
+      - ローカル端末で再度`terraform init`してください。（ローカルのtfstateをS3にアップロードして良いか聞いてくるので`yes`と答えてください。）
+        ```
+        $ terraform init
+        Initializing the backend...
+        Do you want to copy existing state to the new backend?
+          Pre-existing state was found while migrating the previous "local" backend to the
+          newly configured "s3" backend. No existing state was found in the newly
+          configured "s3" backend. Do you want to copy this state to the new "s3"
+          backend? Enter "yes" to copy and "no" to start with an empty state.
+        
+          Enter a value: yes ★ここでyesを入力
+        ```
+
+      - 以下のコマンドを実行し、`terraform.tfstate`がS3に保存されたことを確認してください。
+        ```
+        aws s3 ls s3://YYYMMDD-YOURNAME-tfbackend --recursive
+        ```
+
+      - tfstateがS3に保存されたため、ローカルのtfstateは不要になりました(S3バケット作成時に作成されたtfstateが残ってしまっている)。以降の手順で削除していきます。
+
+      - `terraform init`が無事完了したらローカルにある`terraform.tfstate`および`terraform.tfstate.backup`を適当なディレクトリに退避させてください。
+        ```
+        mv terraform.tfstate ../
+        mv terraform.tfstate.backup ../
+        ```
+
+      - `terraform plan`を実行し**No Changes**と表示されることを確認してください。(リモートバックエンドを見ているのでカレントディレクトリにtfstateが無くてもplanでNo Changesになる)
+        ```
+        $ terraform plan
+        ...
+        No changes. Your infrastructure matches the configuration.
+
+        Terraform has compared your real infrastructure against your configuration and found no differences, so no changes are needed.
+        ```
+
+      - 退避させた`terraform.tfstate`および`terraform.tfstate.backup`を削除してください。
+        ```
+        rm ../terraform.tfstate
+        rm ../terraform.tfstate.backup
+        ```
+
+      - `git add`および`git commit`し、`<issue番号>-backend`ブランチをpushしてください。
+        ```
+        git add .
+        git commit -m "#<issue番号> create backend"
+        git push origin <issue番号>-backend
+        ```
+
+      - `<issue番号>-backend`ブランチを`main`ブランチにマージするPullRequestを作成してください。
+
+      - PRを自身でマージしてください。
+
+      - ローカルの作業ブランチを`main`に戻し`git pull`を実行してローカルの`main`ブランチを最新にしてください。
+        ```
+        git checkout main
+        git pull
+        cd ../../
+        ```
+
+      - 本issueをクローズしてください。
+
+  - title: Networkを作成する
+    body: |
+      # 本Issueでやること
+      シンプルなネットワーク環境をTerraformで構築します。
+
+      # 対応手順
+
+      - 作業前に最新の`main`ブランチから派生させた`<issue番号>-network`ブランチを作成し作業ブランチを切り替えてください。
+        ```
+        git branch # mainであることを確認
+        git pull
+        git checkout -b <issue番号>-network
+        ```
+
+      - `src/network`配下のコード群には10か所の`FIXME`と書かれた箇所があります。`FIXME`の部分を修正してください。
+        - networkモジュールで作成するネットワーク構成は`対応手順`の下にある`構成`を確認してください。
+
+        - コードの確認は`terraform init`(初回のみ) & `terraform plan`でしてください。(間違いがあればterraform planで失敗します。)
+
+          ```
+          cd src/network
+          terraform init
+          terraform plan
+          ```
+
+        - `FIXME`の箇所は以下コマンドで検索できます。
+          ```
+          grep -r 'FIXME' .
+          ```
+
+        - 各リソースタイプの使い方は公式マニュアルを参照してください。
+          - [Resource: aws_vpc](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/vpc)
+          - [Resource: aws_internet_gateway](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/internet_gateway)
+
+      - 10か所の修正が完了し`terraform plan`が通ったら`terraform apply`してください。
+        ```
+        terraform apply
+        ```
+        ※以下のエラーが出る場合、使用中AWSアカウントでの東京リージョンで利用可能なElastic IPの割り当て上限に達している可能性があります。
+          不要なElastic IPを解放するか、大阪リージョンなどを使用すること。
+          ```
+          │ Error: creating EC2 EIP: operation error EC2: AllocateAddress, https response error StatusCode: 400, RequestID: ab4cbf24-a937-46ca-8260-f5995a7ca7e4, api error AddressLimitExceeded: The maximum number of addresses has been reached.
+          ```
+
+        ※東京リージョンから大阪リージョンに切り替える方法
+          - src/network/_versions.tf内のprovider "aws"のリージョンを「ap-northeast-3」に修正 (backend "s3"のリージョンは変更しない)
+          - src/network/main.tf内のresource "aws_subnet" "public"のAZを「ap-northeast-3a」に修正
+          - src/network/main.tf内のresource "aws_subnet" "private"のAZを「ap-northeast-3a」に修正
+          - src/workload/_versions.tf内のprovider "aws"のリージョンを「ap-northeast-3」に修正 (backend "s3"のリージョンは変更しない)
+      
+      - `terraform apply`が完了したら、AWSのWEBコンソールにログインし、リソースが作成されたことを確認してください。
+
+      - 以下のコマンドを実行し、`terraform.tfstate`がS3に保存されたことを確認してください。
+        ```
+        aws s3 ls s3://YYYMMDD-YOURNAME-tfbackend --recursive
+        ```
+
+      - 以下コマンドを実行し、tfstateにリソース情報が保存されたことを確認してください。
+        ※`terraform state list/show`コマンドはtfstateファイルを参照してリソースの状態を表示するコマンドです。
+        ```
+        terraform state list
+        terraform state show aws_vpc.this
+        ```
+
+      - `<issue番号>-network`ブランチをpushしてください。
+        ```
+        git add .
+        git commit -m "#<issue番号> fix"
+        git push origin <issue番号>-network
+        ```
+
+      - `<issue番号>-network`ブランチを`main`ブランチにマージするPullRequestを作成してください。
+
+      - PRを自身でマージしてください。
+
+      - ローカルの作業ブランチを`main`に戻し`git pull`を実行してローカルの`main`ブランチを最新にしてください。
+        ```
+        git checkout main
+        git pull
+        cd ../../
+        ```
+
+      - 本issueをクローズしてください。
+
+      # 構成
+
+      - VPC
+        - CIDR: 10.0.0.0/16
+        - DNS Hostname: 有効
+      - Subnet
+        - Public Subnet
+          - Name: 受講者名-public
+          - CIDR: 10.0.1.0/24
+          - AZ: ap-northeast-1d
+          - Auto-assign Public IP: 有効
+        - Private Subnet
+          - Name: 受講者名-private
+          - CIDR: 10.0.2.0/24
+          - AZ: ap-northeast-1d
+          - Auto-assign Public IP: 無効
+      - Internet Gateway
+        - VPCにアタッチ
+      - NAT Gateway
+        - Public Subnetに配置
+        - Elastic IPを使用
+      - Elastic IP
+        - NAT Gateway用に割り当て
+      - Route Table
+        - Public Route Table
+          - デフォルトルート: 0.0.0.0/0 -> Internet Gateway
+          - Public Subnetに関連付け
+        - Private Route Table
+          - デフォルトルート: 0.0.0.0/0 -> NAT Gateway
+          - Private Subnetに関連付け
+
+  - title: Workloadを作成する
+    body: |
+      # 本Issueでやること
+      ネットワークにワークロード(EC2)を配置します。
+
+      # 対応手順
+
+      - 作業前に最新の`main`ブランチから派生させた`<issue番号>-workload`ブランチを作成し作業ブランチを切り替えてください。
+        ```
+        git branch # mainであることを確認
+        git pull
+        git checkout -b <issue番号>-workload
+        ```
+
+      - `src/workload`配下のコード群には7か所の`FIXME`があります。コードを修正してください。
+        - VPC ID や Subnet ID はnetworkモジュールで作成したリソースを指定してください。
+          - 値はnetworkモジュールのtfstateをdataで参照してください。
+
+        - リソースタイプの正しい使い方はリソースタイプ名で検索し、公式マニュアルを確認してください。
+
+        - 確認は`terraform init`(初回のみ) & `terraform plan`でしてください。(間違いがあれば terraform init および plan で失敗します。)
+          ```
+          cd src/workload
+          terraform init
+          terraform plan
+          ```
+
+      - 7つの問題を修正し`terraform plan`が通ったら`terraform apply`してください。
+        ```
+        terraform apply
+        ```
+
+      - `terraform apply`が完了したら、AWSのWEBコンソールにログインし、リソースが作成されたことを確認してください。
+
+      - 以下のコマンドを実行し、`terraform.tfstate`がS3に保存されたことを確認してください。
+        ```
+        aws s3 ls s3://YYYMMDD-YOURNAME-tfbackend --recursive
+        ```
+
+      - 以下コマンドを実行し、tfstateにリソース情報が保存されたことを確認してください。
+        ※`terraform state list/show`コマンドはtfstateファイルを参照してリソースの状態を表示するコマンドです。
+        ```
+        terraform state list
+        terraform state show aws_instance.this
+        ```
+
+      - `<issue番号>-workload`ブランチをpushしてください。
+        ```
+        git add .
+        git commit -m "#<issue番号> fix"
+        git push origin <issue番号>-workload
+        ```
+
+      - `<issue番号>-workload`ブランチを`main`ブランチにマージするPullRequestを作成してください。
+
+      - PRを自身でマージしてください。
+
+      - ローカルの作業ブランチを`main`に戻し`git pull`を実行してローカルの`main`ブランチを最新にしてください。
+        ```
+        git checkout main
+        git pull
+        cd ../../
+        ```
+
+      - 本issueをクローズしてください。
+
+  - title: 既存リソースをterraformにインポートする
+    body: |
+      # 本Issueでやること
+      AWS上にGUIで手動作成したリソースを、terraform管理下にインポートします。
+      
+      # 対応手順
+      - S3バケットをAWSのGUIコンソール上で作成してください。
+        - バケット名は`aws-s3-YOURNAME-bucket-import-YYYYMMDD`としてください。
+        - その他はデフォルトの最小限の設定でかまいません。
+
+      - 作業前に最新の`main`ブランチから派生させた`<issue番号>-workload`ブランチを作成し作業ブランチを切り替えてください。
+        ```
+        git branch # mainであることを確認
+        git pull
+        git checkout -b <issue番号>-workload
+        ```
+      
+      - src/importディレクトリに以下ファイルを作成して下さい。
+        - _versions.tf
+          - 他モジュールを参考に新規作成してください。
+          - terraform.backend.S3.keyの名称が重複していると、apply時に想定外のリソースの削除が行われる可能性があります。必ずkeyは一意なものを指定して下さい。また、terraform plan時にリソースの作成/削除対象を必ず確認してください。
+        - _variables.tf
+          - 他モジュールを参考に新規作成してください。
+        - terraform.tfvars
+          - 他モジュールを参考に新規作成してください。
+        - import_s3.tf
+          - 以下の内容を記述してください。
+          import {
+        	  to = aws_s3_bucket.my_manual_bucket
+        	  id = "aws-s3-YOURNAME-bucket-import-YYYYMMDD"
+          }
+
+      - 以下コマンドを実行してください。
+        ```
+        terraform init
+        terraform plan -generate-config-out=import.tf
+        ```
+        ※以下の警告が表示されるが、実験段階の機能であることを示すメッセージのため問題なし。
+        ```
+        │ Warning: Config generation is experimental
+        │ 
+        │ Generating configuration during import is currently experimental, and the generated configuration format may change in future versions
+        ```
+
+      - `import.tf`ファイルが生成されます。内容を確認してください。
+
+        生成例
+        ```
+        # __generated__ by Terraform
+        # Please review these resources and move them into your main configuration files.
+        # __generated__ by Terraform from "aws-s3-kosukeito-bucket-import-20260601"
+        resource "aws_s3_bucket" "my_manual_bucket" {
+          bucket              = "aws-s3-kosukeito-bucket-import-20260601"
+          bucket_prefix       = null
+          force_destroy       = null
+          object_lock_enabled = false
+          tags                = {}
+          tags_all            = {}
+        }
+        ```
+
+        以下表示ある通り、生成されたファイルはそのまま利用されることを想定していません。余計な行まで生成されています。
+        ```
+        # Please review these resources and move them into your main configuration files.
+        ```
+
+      - 以下コマンドを実行してください。
+        ```
+        terraform plan
+        ```
+
+        - 以下のメッセージが表示され、1つのリソースがインポート、1つのリソースが変更されようとしていることを確認してください。
+          ```
+          Plan: 1 to import, 0 to add, 1 to change, 0 to destroy.
+          ```
+
+      - ここでは既存リソースを取り込みたいだけなので、変更は望んでいません。`import.tf`ファイルの修正を行います。不要行を削除してください。
+        修正例
+        ```
+        resource "aws_s3_bucket" "my_manual_bucket" {
+         bucket              = "aws-s3-kosukeito-bucket-import-20260601"
+        }
+        ```
+
+      - 以下コマンドを実行してください。
+        ```
+        terraform plan
+        ```
+
+        - 以下のメッセージが表示され、1つのリソースがインポートされ、変更は0であることを確認してください。
+          ```
+          Plan: 1 to import, 0 to add, 0 to change, 0 to destroy.
+          ```
+
+      - apply前にtfstateの状態を確認します。
+        以下コマンドを実行し、`No state file was found!`であることを確認してください。
+        この時点ではtfstateファイルに作成したリソースの情報がまだ入っていないことを確認します。(作成したリソースがまだterraform管理下にない状態)
+        ```
+        terraform state list
+        ```
+
+      - 以下コマンドを実行してください。
+        ```
+        terraform apply
+        ```
+
+        - 以下のメッセージが表示され、1つのリソースがインポートされることを確認してください。
+          ```
+          Plan: 1 to import, 0 to add, 0 to change, 0 to destroy.
+          ```
+
+        - `Enter a value`と表示されたら`yes` と入力して下さい。
+          ```
+          Do you want to perform these actions?
+          Terraform will perform the actions described above.
+          Only 'yes' will be accepted to approve.
+
+          Enter a value: yes ★ここでyesを入力
+          ```
+
+        - 以下のメッセージが表示され、1つのリソースがインポート完了することを確認してください。
+          ```
+          Apply complete! Resources: 1 imported, 0 added, 0 changed, 0 destroyed.
+          ```
+
+      - 以下コマンドを実行し、`aws_s3_bucket.my_manual_bucket`と表示されることを確認してください。
+        これでtfstateに状態が記録されたことが確認できました。(作成したリソースがterraform管理下になった状態)
+        ```
+        terraform state list
+        ```
+
+      - `terraform apply`が完了したら`<issue番号>-workload`ブランチをpushしてください。
+        ```
+        git add .
+        git commit -m "#<issue番号> fix"
+        git push origin <issue番号>-workload
+        ```
+
+      - `<issue番号>-workload`ブランチを`main`ブランチにマージするPullRequestを作成してください。
+
+      - PRを自身でマージしてください。
+
+      - ローカルの作業ブランチを`main`に戻し`git pull`を実行してローカルの`main`ブランチを最新にしてください。
+        ```
+        git checkout main
+        git pull
+        cd ../../
+        ```
+
+      - 本issueをクローズしてください。
+
+  - title: 静的解析ツールによる自動チェック
+    body: |
+      # 本Issueでやること
+      静的解析ツールによるCIでTerraformコードの静的解析を行います。
+
+      # 対応手順
+
+      - 作業前に最新の`main`ブランチから派生させた`<issue番号>-check`ブランチを作成し作業ブランチを切り替えてください。
+
+      - `src/bad_code`配下のコードをチェックツールで確認し、修正してください。※手順に従うことで4か所のチェック違反が検知されるので修正してください。
+        - terraform fmtチェック
+          - チェックのみ
+            terraform fmt -check
+          - 自動修正&確認
+            cat main.tf
+            terraform fmt
+            cat main.tf
+
+        - terraform validateチェック
+          terraform init -backend=false # validateにはプロバイダが必要なためinitする。バックエンド初期化は不要なためここではスキップする。
+          terraform validate
+
+        - tflintチェック
+          - 定義ファイル作成 (参考：[tflint-ruleset-aws](https://github.com/terraform-linters/tflint-ruleset-aws))
+            ファイル名：.tflint.hcl　※bad_codeディレクトリに作成
+            ```
+            plugin "aws" {
+              enabled = true
+              version = "0.47.0"
+              source  = "github.com/terraform-linters/tflint-ruleset-aws"
+            }
+            ```
+          - 実行
+            tflint --init
+            tflint
+
+        - trivyチェック
+          ```
+          trivy config -s HIGH,CRITICAL ./
+          ```
+
+      - 修正が完了したら再度Gitにaddおよびcommitし、`<issue番号>-check`ブランチをpushしてください。
+
+      - `<issue番号>-check`ブランチを`main`ブランチにマージするPullRequestを作成してください。
+
+      - PRを自身でマージしてください。
+
+      - ローカルの作業ブランチをmainに戻しgit pullを実行してローカルのmainブランチを最新にしてください。
+
+      - 本issueをクローズしてください。
