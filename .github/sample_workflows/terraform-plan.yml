@@ -1,0 +1,219 @@
+name: Terraform Plan
+run-name: Terraform Plan ${{ github.event.issue.title }} by @${{ github.actor }}
+
+on:
+  issue_comment:
+    types: [created]
+
+env:
+  TF_VERSION: 1.11.4
+  AWS_REGION: ap-northeast-1
+  ROLE: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/iac-quickstart-aws-github-oidc-role
+
+jobs:
+  prepare_plan:
+    name: Prepare Terrafom Plan
+    if: github.event_name == 'issue_comment' && startsWith(github.event.comment.body, 'terraform plan')
+    runs-on: ubuntu-24.04
+    permissions:
+      id-token: write
+      contents: read
+      pull-requests: write
+
+    outputs:
+      workdir: ${{ steps.environment.outputs.workdir }}
+
+    steps:
+      - name: Get PR Details
+        id: pr_details
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number
+            });
+            core.setOutput('branch', pr.data.head.ref);
+
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.pr_details.outputs.branch }}
+          fetch-depth: 1
+
+      - name: terraform plan xxxxのxxxx部分からplan実行するディレクトリを取得する
+        id: get-workdir-from-comment
+        run: |
+          COMMENT_BODY="${{ github.event.comment.body }}"
+          PATTERN="^terraform plan (.+)$"
+          if [[ $COMMENT_BODY =~ $PATTERN ]]; then
+            workdir="${BASH_REMATCH[1]}"
+            echo "workdir=$workdir"
+            echo "workdir=$workdir" >> $GITHUB_ENV
+
+            if [ ! -d $workdir ]; then
+              echo "::error::Directory $workdir does not exist"
+              echo "workdir_exists=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "workdir_exists=true" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+      
+      - name: 指定されたディレクトリが存在しない場合はエラーとする
+        if: steps.get-workdir-from-comment.outputs.workdir_exists == 'false'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: 'Directory does not exist'
+            });
+            process.exit(1);
+
+      - name: フォルダを指定せずにterraform planした場合、変更されたディレクトリ一覧からplanを実行するディレクトリを取得する
+        # わかりにくいけど、get-workdir-from-commentの正規表現にマッチしないときは、falseもtrueも入らない
+        # マッチしたときは、trueかfalseが入る。falseの時は一個まえでエラーにする。trueの場合は、そのディレクトリでplanを実行する
+        # よって、いづれにも該当しない場合のみ実行したいので、trueではない、とする
+        if: steps.get-workdir-from-comment.outputs.workdir_exists != 'true' 
+        id: get-workdir-from-diff
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const response = await github.rest.pulls.listFiles({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number
+            });
+            const diffFiles = response.data.map(file => file.filename);
+            console.log("diffFiles", diffFiles.join("\n"));
+
+            // ファイルパスからディレクトリの部分を取り出し、重複を除去
+            const diffDirs = [...new Set(diffFiles.map(file => {
+              const parts = file.split('/');
+              parts.pop(); // 一番後ろを消す＝ファイル名を消す
+              return parts.join('/'); // パスを結合して、ファイル名を除いたディレクトリのフルパスを取得
+            }).filter(Boolean))]; // 空文字を除外
+
+            // .devcontainerディレクトリを除外
+            const filteredDiffDirs = diffDirs.filter(dir => !dir.includes('.devcontainer'));
+
+            console.log("diff_dirs:", filteredDiffDirs.join("\n"));
+
+            if (filteredDiffDirs.length > 1) {
+              console.log("Planを実行できるディレクトリが複数あります。ディレクトリを指定してterraform planしてください")
+              core.setOutput("too_many_workDirs", true);
+            }
+
+            workdir = filteredDiffDirs[0];
+
+            console.log("workdir:", workdir);
+            core.exportVariable('workdir', workdir);
+
+      - name: ディレクトリが複数ある場合はエラーとする
+        if: steps.get-workdir-from-diff.outputs.too_many_workDirs == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: 'Planを実行できるディレクトリが複数あります。ディレクトリを指定してterraform planしてください'
+            });
+            process.exit(1);
+
+      - name: 環境変数にWORKDIRとENVIRONMENTをセットする
+        id: environment
+        run: |
+          echo "workdir=$workdir"
+          echo "workdir=$workdir" >> $GITHUB_OUTPUT
+
+  terraform_plan:
+    name: Terraform Plan
+    needs: prepare_plan
+    runs-on: ubuntu-24.04
+    permissions:
+      id-token: write
+      contents: read
+      pull-requests: write
+    env:
+      WORKDIR: ${{ needs.prepare_plan.outputs.workdir }}
+    
+    steps:
+      - name: Get PR Details
+        id: pr_details
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number
+            });
+            core.setOutput('branch', pr.data.head.ref);
+
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.pr_details.outputs.branch }}
+          fetch-depth: 1
+
+      - name : Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.ROLE }}
+          role-session-name: githubactions
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Terraform Init
+        working-directory: ${{ env.WORKDIR }}
+        run: terraform init -no-color
+
+      - name: Terraform Plan
+        id: plan
+        working-directory: ${{ env.WORKDIR }}
+        run: |
+          if [ -f "TF_VAR.sh" ]; then
+            source ./TF_VAR.sh
+          fi
+          echo "plan_output_path=$(pwd)/plan_output.txt" >> "$GITHUB_OUTPUT"
+          terraform plan -no-color > plan_output.txt 2>&1
+
+      - name: Planの結果をPRのコメントに書き込む
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const planOutput = fs.readFileSync('${{ steps.plan.outputs.plan_output_path }}', 'utf8');
+            const commentBody = `
+            Run Plan for dir: \`${{ env.WORKDIR }}\`
+            <details>
+            <summary>Show Output</summary>
+            
+            \`\`\`
+            ${planOutput}
+            \`\`\`
+            
+            </details>
+            
+            applyする場合は,  \`terraform apply ${{ env.WORKDIR }} \` とコメントしてください。
+            もう一度planを実行する場合は,  \`terraform plan ${{ env.WORKDIR }} \` とコメントしてください。
+            `;
+            
+            
+            await github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: commentBody
+            });

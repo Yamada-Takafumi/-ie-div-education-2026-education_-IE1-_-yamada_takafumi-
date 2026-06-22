@@ -1,0 +1,92 @@
+{
+  "name": "${localWorkspaceFolderBasename}",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "args": {
+      "HTTP_PROXY": "http://tkyproxy-std.intra.tis.co.jp:8080",
+      "HTTPS_PROXY": "http://tkyproxy-std.intra.tis.co.jp:8080",
+      "NO_PROXY": "localhost,127.0.0.1"
+    }
+  },
+  "initializeCommand": "bash -lc 'mkdir -p \"$HOME/.claude\" \"$HOME/.aws\" && touch \"$HOME/.claude.json\"'",
+  "mounts": [
+    "source=vscode-extensions,target=/home/devcontainer/.vscode-server/extensions,type=volume",
+    "source=${localEnv:HOME}/.claude,target=/home/devcontainer/.claude,type=bind",
+    "source=${localEnv:HOME}/.claude.json,target=/home/devcontainer/.claude.json,type=bind",
+    "source=${localEnv:HOME}/.aws,target=/home/devcontainer/.aws,type=bind"
+  ],
+  "features": {
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {"moby": false}
+  },
+  "containerEnv": {
+    "HTTP_PROXY": "http://tkyproxy-std.intra.tis.co.jp:8080",
+    "HTTPS_PROXY": "http://tkyproxy-std.intra.tis.co.jp:8080",
+    "NO_PROXY": "localhost,127.0.0.1",
+    "http_proxy": "http://tkyproxy-std.intra.tis.co.jp:8080",
+    "https_proxy": "http://tkyproxy-std.intra.tis.co.jp:8080",
+    "no_proxy": "localhost,127.0.0.1",
+    "HOST_HOME": "${localEnv:HOME}",
+    "PJ_ROOT_PATH_ON_WSL2": "${localWorkspaceFolder}",
+    "PJ_ROOT_PATH_ON_CONTAINER": "${containerWorkspaceFolder}"
+  },
+  "postStartCommand": "/home/devcontainer/post-start.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "hashicorp.terraform",
+        "AquaSecurityOfficial.trivy-vulnerability-scanner",
+        "esbenp.prettier-vscode"
+      ],
+      "settings": {
+        "chat.tools.autoApprove": true,
+        "prettier.ignorePath": ".prettierignore",
+        "github.copilot.chat.commitMessageGeneration.instructions": [
+          {
+            "text": "必ず日本語で記述してください。"
+          },
+          {
+            "text": "コミットメッセージは、Conventional Commitsの形式に従ってください。"
+          }
+        ],
+        "[terraform]": {
+          "editor.defaultFormatter": "hashicorp.terraform",
+          "editor.formatOnSave": true,
+          "editor.codeActionsOnSave": {
+            "source.formatAll.terraform": "explicit"
+          }
+        },
+        "[terraform-vars]": {
+          "editor.defaultFormatter": "hashicorp.terraform",
+          "editor.formatOnSave": true,
+          "editor.codeActionsOnSave": {
+            "source.formatAll.terraform": "explicit"
+          }
+        },
+        "mcp": {
+          "servers": {
+            "awslabs.core-mcp-server": {
+              "command": "uvx",
+              "args": ["awslabs.core-mcp-server@latest"],
+              "env": {
+                "FASTMCP_LOG_LEVEL": "ERROR",
+                "HTTP_PROXY": "http://tkyproxy-std.intra.tis.co.jp:8080",
+                "HTTPS_PROXY": "http://tkyproxy-std.intra.tis.co.jp:8080"
+              }
+            },
+            "aws-knowledge-mcp-server": {
+              "url": "https://knowledge-mcp.global.api.aws"
+            },
+            "awslabs.terraform-mcp-server": {
+              "command": "uvx",
+              "args": ["awslabs.terraform-mcp-server@latest"],
+              "env": {
+                "FASTMCP_LOG_LEVEL": "ERROR"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
