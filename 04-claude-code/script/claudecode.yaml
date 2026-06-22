@@ -1,0 +1,183 @@
+issues:
+  - title: Claude Codeで既存CIを理解する
+    body: |
+      # 本Issueでやること
+      Claude CodeにGitHub ActionsのCI設定を読み取らせ、AIが既存コードや設定ファイルを解析・説明できることを体験します。
+
+      # 対応手順
+
+      - 作業前に`main`ブランチから派生させた`<issue番号>-backend`ブランチを作成し作業ブランチを切り替えてください。
+        ```
+        git branch # mainであることを確認
+        git pull
+        git checkout -b <issue番号>-backend
+        ```
+
+      - claude code拡張機能画面を開いてください。
+
+      - プロンプトに以下を入力してください、
+        `education_contents_2026_1h/02-terraformのgithub actionsで何をやってるか解説して`
+        - AIによってローカル環境のファイル読み込みがなされたことを確認してください。
+        - AIによる解説を読んでください。
+
+      - `git add`および`git commit`し、`<issue番号>-backend`ブランチをpushしてください。
+        ```
+        git add .
+        git commit -m "#<issue番号> create backend"
+        git push origin <issue番号>-backend
+        ```
+
+      - `<issue番号>-backend`ブランチを`main`ブランチにマージするPullRequestを作成してください。
+
+      - PRを自身でマージしてください。
+
+      - ローカルの作業ブランチを`main`に戻し`git pull`を実行してローカルの`main`ブランチを最新にしてください。
+        ```
+        git checkout main
+        git pull
+        cd ../../
+        ```
+
+      - 本issueをクローズしてください。
+
+  - title: Claude CodeでWebアプリを作る
+    body: |
+      # 本Issueでやること
+      Claude Codeに指示を出して、ブラウザで動作するToDoリストアプリを作成します。
+      AIとの対話を通じて機能追加や改善を繰り返し、自然言語だけでアプリケーションを開発できることを体験してください。
+
+      # 対応手順
+
+      - 作業前に`main`ブランチから派生させた`<issue番号>-backend`ブランチを作成し作業ブランチを切り替えてください。
+        ```
+        git branch # mainであることを確認
+        git pull
+        git checkout -b <issue番号>-backend
+        ```
+      - 作業フォルダ`ToDoリスト`を作成してください。
+
+      - claude code拡張機能画面を開いてください。
+
+      - プロンプトに以下を入力してください、
+        `ToDoリストをつくって`
+        - 作成されたToDoリストのWEB画面を開き、ブラウザ上で操作できることを確認してください。
+
+        - 例えば、以下のようなプロンプトを実行し、任意の機能を実装してください。
+          - 「ガントチャート機能をつけて」
+          - 「期限をつけられるようにして」
+          - 「優先度をつけられるようにして」
+          - 「全件削除ボタンをつくって」
+      
+      - `git add`および`git commit`し、`<issue番号>-backend`ブランチをpushしてください。
+        ```
+        git add .
+        git commit -m "#<issue番号> create backend"
+        git push origin <issue番号>-backend
+        ```
+
+      - `<issue番号>-backend`ブランチを`main`ブランチにマージするPullRequestを作成してください。
+
+      - PRを自身でマージしてください。
+
+      - ローカルの作業ブランチを`main`に戻し`git pull`を実行してローカルの`main`ブランチを最新にしてください。
+        ```
+        git checkout main
+        git pull
+        cd ../../
+        ```
+
+      - 本issueをクローズしてください。
+
+  - title: Claude Codeでインフラを構築する
+    body: |
+      # 本Issueでやること
+      Claude CodeとMCPを活用し、AWS上にWebアプリケーション環境を構築するTerraformコードを作成します。
+      要件整理、実装計画の策定、コード生成、構成図作成、デプロイ、動作確認までをAIと協働しながら実施し、インフラ構築の一連の流れを体験してください。
+
+      # 対応手順
+
+      - 作業前に`main`ブランチから派生させた`<issue番号>-backend`ブランチを作成し作業ブランチを切り替えてください。
+        ```
+        git branch # mainであることを確認
+        git pull
+        git checkout -b <issue番号>-backend
+        ```
+
+      ## mcp導入
+      - 
+
+      ## terraformコード作成
+      - 作業フォルダ`terraform`を作成してください。
+
+      - claude code拡張機能画面を開いてください。
+
+      - plan modeを選択してください。
+        - 以下のプロンプトを実行してください。
+        ```
+        以下要件のTerraformコードを作成したい。
+        まずは情報収集して実装計画を立てて。
+        まだコード作成はしないで。
+
+        [要件]
+        インターネット経由でアクセス可能なWebアプリケーション環境をAWS上に構築したい。
+        ブラウザからWebアプリへアクセスし、コンテンツが正常に表示されることを確認したい。
+        DBは不要でEC2をつかったシンプルな設計とすること。
+
+        [成果物]
+        terraformコード
+        AWS構成図(draw.io mcp利用)
+        採用した構成の説明
+        ```
+        - 実装計画ができたら内容を確認し、plan acceptを選択してください。
+          - AIからの確認に対して、必要に応じて回答してください。
+
+        - 作成されたコードを確認してください。
+
+        - `terraform init/plan/apply`を実行してください。
+
+        - プロンプトに以下を入力してください。
+          `<IPアドレスorDNS名>にブラウザで接続確認して`
+          - Playwright mcpによりブラウザが自動で立ち上がり、Webアプリにアクセスされることを確認してください。
+          - 不具合があれば、AIに修正を依頼してください。
+
+      ### 任意課題
+      - plan modeを選択してください。
+        - 以下のプロンプトを実行してください。
+          ```
+          冗長構成に仕様変更したい。
+          terraformコードを修正して。
+          構成図もdraw.io mcpを利用して更新して。
+          ```
+
+        - 実装計画ができたら内容を確認し、plan acceptを選択してください。
+          - AIからの確認に対して、必要に応じて回答してください。
+
+        - 作成されたコードを確認してください。
+
+        - `terraform init/plan/apply`を実行してください。
+
+        - プロンプトに以下を入力してください。
+          `<IPアドレスorDNS名>にブラウザで接続確認して`
+          - Playwright mcpによりブラウザが自動で立ち上がり、Webアプリにアクセスされることを確認してください。
+          - 不具合があれば、AIに修正を依頼してください。
+
+
+
+      - `git add`および`git commit`し、`<issue番号>-backend`ブランチをpushしてください。
+        ```
+        git add .
+        git commit -m "#<issue番号> create backend"
+        git push origin <issue番号>-backend
+        ```
+      - `<issue番号>-backend`ブランチを`main`ブランチにマージするPullRequestを作成してください。
+      - PRを自身でマージしてください。
+      - ローカルの作業ブランチを`main`に戻し`git pull`を実行してローカルの`main`ブランチを最新にしてください。
+        ```
+        git checkout main
+        git pull
+        cd ../../
+        ```
+      - 本issueをクローズしてください。
+
+
+

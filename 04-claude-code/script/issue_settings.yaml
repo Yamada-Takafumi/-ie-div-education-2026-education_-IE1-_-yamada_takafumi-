@@ -1,0 +1,4 @@
+# 各スクリプトのパラメータをここで管理
+settings:
+  - name: claudecode
+    issue_yaml: claudecode.yaml
