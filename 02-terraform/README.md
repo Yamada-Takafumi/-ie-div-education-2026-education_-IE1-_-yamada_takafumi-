@@ -2,14 +2,10 @@
 
 **WSLで作業**
 
-- [0292-tryagent/education](https://github.com/0292-tryagent/education.git)を任意の場所でクローン
-  ```
-  git clone https://github.com/0292-tryagent/education.git
-  ```
-- クローンしたリポジトリ内の`2_Terraform`ディレクトリの内容を`名前-terraform-exercise`ディレクトリにコピー
-  ```
-  cp -a education/2_Terraform/. ディレクトリまでのパス/名前-terraform-exercise/
-  ```
+- フォークした自身のリポジトリを開く
+
+- 画面上部の「sync fork」を押下し、最新の状態を取得する。
+
 - 環境変数を設定（以下は設定例。値は各自変更する。）
   ```
   # 英数字のみ。記号は使わないこと
@@ -27,13 +23,13 @@
 - 変更をGitにコミット
   ```
   git add .
-  git commit -m "Initial setup"
+  git commit -m "terraform setup"
   git push
   ```
 - 環境変数を設定（以下は設定例。値は各自変更する。）
   ```
   export GITHUB_TOKEN=ghp_GiTHubAccEsstOkenExAmPlE1234567890
-  export GITHUB_REPO=0292-tryagent/名前-terraform-exercise
+  export GITHUB_REPO=名前-terraform-exercise
   ```
 - Issue作成スクリプトを実行する
   ```
