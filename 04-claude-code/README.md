@@ -1,15 +1,13 @@
 # リポジトリの準備
 
+**ブラウザで作業**
+
+- `education_iex_名前`リポジトリにブラウザでアクセス。
+
+- 画面上部(緑色の「<>Code」ボタンの下)の「sync fork」を押下し、最新の状態を取得する。
+
 **WSLで作業**
 
-- [0292-tryagent/education](https://github.com/0292-tryagent/education.git)を任意の場所でクローン
-  ```
-  git clone https://github.com/0292-tryagent/education.git
-  ```
-- クローンしたリポジトリ内の`2_Terraform`ディレクトリの内容を`名前-terraform-exercise`ディレクトリにコピー
-  ```
-  cp -a education/2_Terraform/. ディレクトリまでのパス/名前-terraform-exercise/
-  ```
 - 環境変数を設定（以下は設定例。値は各自変更する。）
   ```
   # 英数字のみ。記号は使わないこと
@@ -27,21 +25,24 @@
 - 変更をGitにコミット
   ```
   git add .
-  git commit -m "Initial setup"
+  git commit -m "claude code setup"
   git push
   ```
 - 環境変数を設定（以下は設定例。値は各自変更する。）
   ```
   export GITHUB_TOKEN=ghp_GiTHubAccEsstOkenExAmPlE1234567890
-  export GITHUB_REPO=0292-tryagent/名前-terraform-exercise
+  export GITHUB_REPO=education_iex_名前
   ```
 - Issue作成スクリプトを実行する
   ```
   cd script
-  python create_issues.py terraform
+  python create_issues.py claudecode
   ```
-- `名前-terraform-exercise`リポジトリにブラウザでアクセス。Issueタブを確認し、Issueが作成されていることを確認する。
+
+**ブラウザで作業**
+
+- `education_iex_名前`リポジトリにブラウザでアクセス。Issueタブを確認し、Issueが作成されていることを確認する。
 
   > `ModuleNotFoundError: No module named 'requests'`または`ModuleNotFoundError: No module named 'yaml'`になる場合は`pip install requests`または`pip install yaml`を実行してからもう一度スクリプトを実行する
-- `名前-terraform-exercise`リポジトリにブラウザでアクセス。Issueタブを確認し、Issueが6つ作成されていることを確認する。
+
 - 以降のissue対応はdevcontainerで行う。
