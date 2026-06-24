@@ -19,7 +19,7 @@ AWS Terraformインフラ管理プロジェクト。GitHub ActionsとOIDC認証�
 - WSL2(Ubuntu)にDockerがインストールされている
   - Windows11の タスクマネージャー → パフォーマンス → CPU で `仮想化: 有効` となっていること。無効ならUEFIで
   `Intel VT-x`を有効化する。
-  - Ubuntuのコンソールから[こちら](https://qiita.com/Jazuma/items/ｗ9274d90167a3b61791fa)を参考にdockerをインストールする。
+  - Ubuntuのコンソールから[こちら](https://matsuand.github.io/docker.docs-ja/engine/install/ubuntu/)を参考にdockerをインストールする。
 - AWSアカウントへのアクセス権限とアクセスキー
 - GitHubリポジトリへの書き込み権限
 
