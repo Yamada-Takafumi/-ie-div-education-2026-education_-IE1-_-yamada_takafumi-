@@ -35,8 +35,8 @@ on: issue_comment (types: [created])
 ┌─────────────────────────┐
 │ Job1: validate_comment  │
 │                         │
-│  if: 'hello' で始まる   │  ← 条件を満たさない場合はここで終了
-│      コメントのみ実行    │
+│  if: 'hello' と完全一致  │  ← 条件を満たさない場合はここで終了
+│      するコメントのみ実行│
 │                         │
 │  ・コメント内容を確認   │
 └────────────┬────────────┘
@@ -57,7 +57,7 @@ on: issue_comment (types: [created])
 
 | #      | 場所                             | 内容                                                |
 | ------ | -------------------------------- | --------------------------------------------------- |
-| FIXME① | `validate_comment` job の `if:`  | `'hello'` で始まるコメントのみ実行する条件式        |
+| FIXME① | `validate_comment` job の `if:`  | `'hello'` と完全一致するコメントのみ実行する条件式  |
 | FIXME② | `run:` 内の echo                 | 実行ユーザー名を出力する（`github` コンテキスト）   |
 | FIXME③ | `reply` job の `needs:`          | `validate_comment` の完了後に実行する設定           |
 | FIXME④ | github-script の `issue_number:` | PR / issue 番号を参照する（`context` オブジェクト） |
@@ -109,10 +109,9 @@ on: issue_comment (types: [created])
 
 8. **GitHub Actions タブ**でワークフローが起動したことを確認する
 
-9. `hello` で始まるコメントにのみ返信が届くことを確認する
+9. `hello` と完全一致するコメントにのみ返信が届くことを確認する
    - ✅ `hello` → 返信あり
-   - ✅ `hello world` → 返信あり
-   - ❌ `hi` → ワークフローは起動するが `validate_comment` job が skip される
+   - ❌ `hello world` → ワークフローは起動するが `validate_comment` job が skip される
 
 10. 返信メッセージに自分のユーザー名が含まれていることを確認する
 
@@ -122,7 +121,7 @@ on: issue_comment (types: [created])
 
 ### FIXME① — `if` 条件式
 
-- `startsWith(文字列, プレフィックス)` という組み込み関数で先頭一致を確認できる
+- `==` 演算子で文字列の完全一致を確認できる
 - コメント本文は `github.event.comment.body` で参照できる
 
 ### FIXME② — `github` コンテキスト

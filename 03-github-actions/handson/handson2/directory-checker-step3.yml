@@ -4,9 +4,8 @@ on:
   push:
     branches: [main]
 
-# FIXME①: permissions を設定する（on: と同じ階層）
 permissions:
-  contents: none
+  contents: FIXME      # FIXME①: permissions を設定する（on: と同じ階層）
 
 jobs:
   list_dirs:
@@ -33,10 +32,8 @@ jobs:
         run: ls -la > result.txt  # artifact 保存のためファイルに出力
 
       - name: 結果を artifact として保存
-        # FIXME②: artifact をアップロードするアクションを指定する
-        uses: FIXME
-        # FIXME③: 失敗時も必ず実行されるよう条件を設定する
-        if: false
+        uses: FIXME       # FIXME②: artifact をアップロードするアクションを指定する
+        if: FIXME         # FIXME③: 失敗時も必ず実行されるよう条件を設定する
         with:
           name: result-${{ strategy.job-index }}
           path: 03-github-actions/${{ matrix.workdir }}/result.txt

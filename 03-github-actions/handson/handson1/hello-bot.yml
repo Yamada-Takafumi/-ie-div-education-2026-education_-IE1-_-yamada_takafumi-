@@ -10,19 +10,16 @@ env:
 jobs:
   validate_comment:
     runs-on: ubuntu-latest
-    # FIXME①: 'hello' で始まるコメントのみ実行されるようにする
-    if: false
+    if: false         # FIXME①: 'hello' と完全一致するコメントのみ実行されるようにする
     steps:
       - name: コメント内容を確認
         run: |
           echo "コメント本文: ${{ github.event.comment.body }}"
-          # FIXME②: 実行ユーザー名を echo で出力する
-          echo "実行ユーザー: (FIXME)"
+          echo "実行ユーザー: (FIXME)"        # FIXME②: 実行ユーザー名を echo で出力する
 
   reply:
     runs-on: ubuntu-latest
-    # FIXME③: validate_comment の完了後に実行されるようにする
-    needs: FIXME
+    needs: FIXME        # FIXME③: validate_comment の完了後に実行されるようにする
     permissions:
       issues: write
       pull-requests: write
@@ -34,8 +31,7 @@ jobs:
         with:
           script: |
             await github.rest.issues.createComment({
-              // FIXME④: PR/issue 番号を参照する
-              issue_number: 0,
+              issue_number: 0,              // FIXME④: PR/issue 番号を参照する
               owner: context.repo.owner,
               repo: context.repo.repo,
               body: `${process.env.GREETING}, @${process.env.ACTOR} さん！`
