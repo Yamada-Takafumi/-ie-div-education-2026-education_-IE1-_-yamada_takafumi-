@@ -16,9 +16,12 @@ issues:
       - claude code拡張機能画面を開いてください。
 
       - プロンプトに以下を入力してください、
-        `education_contents_2026_1h/02-terraformのgithub actionsで何をやってるか解説して`
-        - AIによってローカル環境のファイル読み込みがなされたことを確認してください。
-        - AIによる解説を読んでください。
+        - 「`education_ipt_ito/.github/sample_workflow`のgithub actionsのワークフローの流れを説明して」
+          - AIによってローカル環境のファイル読み込みがなされたことを確認してください。
+          - AIによる解説を読んでください。
+
+        - 「別PJでこのワークフローを流用するときの注意事項は？」
+          - 「IAMロール名とapplyを許可GitHubアカウント名を変更する必要がある」といった注意事項が出力されることを確認してください。
 
       - `git add`および`git commit`し、`<issue番号>-backend`ブランチをpushしてください。
         ```
