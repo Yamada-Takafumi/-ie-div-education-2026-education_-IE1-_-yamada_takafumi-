@@ -73,8 +73,8 @@ AWS Terraformインフラ管理プロジェクト。GitHub ActionsとOIDC認証�
 #### 2. DevContainerを起動
 
 ```bash
-# VS Codeで
-Ctrl+Shift+P → "Dev Containers: Reopen in Container"
+# VSCodeでこのリポジトリトップのフォルダーを開いた状態で
+Ctrl + Shift + P → "Dev Containers: Reopen in Container"を選択
 ```
 
 プロキシ設定は自動で適用されます。  
