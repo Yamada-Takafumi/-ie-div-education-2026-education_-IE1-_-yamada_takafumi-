@@ -26,10 +26,10 @@ issues:
         terraform apply
         ```
 
-      - 以下コマンドを実行し、S3バケットが作成されたことを確認してください。
+      - 以下コマンドを実行し、S3バケットが作成されたことを確認してください。※現時点ではS3の中身は空
         ```
         aws s3 ls | grep tfbackend
-        aws s3 ls s3://YYYMMDD-YOURNAME-tfbackend --recursive //現時点では中身は空
+        aws s3 ls s3://YYYMMDD-YOURNAME-tfbackend --recursive
         ```
 
       # 対応手順②: tfstateをバックエンドS3に保存する
