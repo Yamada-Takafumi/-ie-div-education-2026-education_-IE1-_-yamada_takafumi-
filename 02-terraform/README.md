@@ -17,7 +17,7 @@
   ```
 - 以下コマンドで文字列を置換
   ```
-  cd ディレクトリまでのパス/名前-terraform-exercise
+  cd リポジトリをクローンしたディレクトリ/education_iex_名前/02-terraform
   find . -type f -exec sed -i "s/YYYYMMDD/${YYYYMMDD}/g" {} +
   find . -type f -exec sed -i "s/YOURNAME/${YOURNAME}/g" {} +
   find . -type f -exec sed -i "s/AWSACCOUNT/${AWSACCOUNT}/g" {} +
@@ -36,7 +36,7 @@
 - Issue作成スクリプトを実行する
   ```
   cd script
-  python create_issues.py terraform
+  python3 create_issues.py terraform
   ```
 
 **ブラウザで作業**
