@@ -10,8 +10,8 @@
 | STEP       | 時間 | 追加する要素                                                | 課題ファイル             |
 | ---------- | ---- | ----------------------------------------------------------- | ------------------------ |
 | **STEP 1** | 15分 | `uses` / `$GITHUB_OUTPUT` / `outputs` / `working-directory` | `docs/handson2/step1.md` |
-| **STEP 2** | 20分 | 動的 `matrix` / `fromJson()` / `fail-fast`                  | `docs/handson2/step2.md` |
-| **STEP 3** | 20分 | `permissions` / `artifact` / `if: success() \|\| failure()` | `docs/handson2/step3.md` |
+| **STEP 2** | 15分 | 動的 `matrix` / `fromJson()` / `fail-fast`                  | `docs/handson2/step2.md` |
+| **STEP 3** | 15分 | `permissions` / `artifact` / `if: success() \|\| failure()` | `docs/handson2/step3.md` |
 
 ---
 

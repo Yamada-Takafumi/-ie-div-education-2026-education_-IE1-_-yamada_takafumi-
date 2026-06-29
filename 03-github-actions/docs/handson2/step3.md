@@ -1,6 +1,6 @@
 # STEP 3 — artifact + permissions
 
-**所要時間：20分**
+**所要時間：15分**
 
 ---
 
