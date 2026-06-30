@@ -134,8 +134,13 @@ claudeのプロンプトで以下を実行。
 今日の使用コスト:  $5.40 / $5.00 (108.1%)
 今月の使用コスト:  $5.40 / $50.00 (10.8%)
 ```
+本格的にclaudeを使いだしたら、ちょくちょく確認しよう。
 
-> 📝 **参考**: [コスト監視の詳細情報](https://teams.microsoft.com/l/message/...)
+> ⚠️ **コスト上限超過したけど、どうしても使いたい**  
+> - 上限超過すると `UserPromptSubmit operation blocked by hook:` と表示される
+> - 上限変更するにはbedrock-limiterの設定ファイル (~/.claude/plugins/cache/eskyzr/bedrock-limiter/0.3.0/config.json) を編集してください
+> - 超過する前なら、claudeに上限変更させることもできる
+> - ただし、AXIONの部門コストとして使った分だけ請求される点に注意。部門予算を意識し、必要ならAXIONの予算管理者へ相談すること。
 
 #### 5. Terraform環境確認
 
