@@ -63,7 +63,8 @@ AWS Terraformインフラ管理プロジェクト。GitHub ActionsとOIDC認証�
     "CLAUDE_CODE_USE_BEDROCK": "1",
     "AWS_ACCESS_KEY_ID": "YOUR_ACCESS_KEY_HERE",
     "AWS_SECRET_ACCESS_KEY": "YOUR_SECRET_KEY_HERE",
-    "AWS_REGION": "ap-northeast-1"
+    "AWS_REGION": "ap-northeast-1",
+    "model": "jp.anthropic.claude-sonnet-4-6"
   }
 } 
 ```
@@ -98,10 +99,17 @@ claude
 /model
 ```
 
-以下のような選択肢が表示されればOK：
+→以下のような選択肢が表示される。バージョン等多少違ってもOK
 - Default (Sonnet 4.5)
 - Sonnet 4.6
 - Opus 4.7/4.8
+
+エージェント動作確認：
+```bash
+今日は何曜日？
+```
+
+→返答が返ってくればOK
 
 #### 4. コスト監視プラグインのインストール
 
