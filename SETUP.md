@@ -63,9 +63,9 @@ AWS Terraformインフラ管理プロジェクト。GitHub ActionsとOIDC認証�
     "CLAUDE_CODE_USE_BEDROCK": "1",
     "AWS_ACCESS_KEY_ID": "YOUR_ACCESS_KEY_HERE",
     "AWS_SECRET_ACCESS_KEY": "YOUR_SECRET_KEY_HERE",
-    "AWS_REGION": "ap-northeast-1",
-    "model": "jp.anthropic.claude-sonnet-4-6"
-  }
+    "AWS_REGION": "ap-northeast-1"
+  },
+   "model": "jp.anthropic.claude-sonnet-4-6"
 } 
 ```
 

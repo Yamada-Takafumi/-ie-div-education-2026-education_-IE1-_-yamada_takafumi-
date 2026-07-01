@@ -3,7 +3,7 @@
     "CLAUDE_CODE_USE_BEDROCK": "1",
     "AWS_ACCESS_KEY_ID": "XXXXXXXXXXXXXXXXXXXXXXXXXXX",
     "AWS_SECRET_ACCESS_KEY": "XXXXXXXXXXXXXXXXXXXXXXXXXXX",
-    "AWS_REGION": "ap-northeast-1",
-    "model": "jp.anthropic.claude-sonnet-4-6"
-  }
+    "AWS_REGION": "ap-northeast-1"
+  },
+  "model": "jp.anthropic.claude-sonnet-4-6"
 }
